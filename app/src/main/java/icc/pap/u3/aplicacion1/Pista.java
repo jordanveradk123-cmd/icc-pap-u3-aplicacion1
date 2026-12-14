@@ -74,7 +74,7 @@ public class Pista {
                 ganador);
     }
 
-    // *** NUEVO: ESTE ES EL QUE LLAMA EL CLIC DEL MOUSE ***
+   
     public synchronized void acelerar(String nombre) {
         for (Corredor c : corredores) {
             if (c.nombre.equals(nombre)) {
@@ -84,9 +84,9 @@ public class Pista {
         }
     }
 
-    // *** NUEVO: Para detectar qué bus clicaste por la posición Y ***
+    
     public synchronized String corredorEnY(int mouseY) {
-        // y inicial 35, cada bus ocupa ALTO = 55
+        
         int indice = (mouseY - 35) / 55;
         if (indice >= 0 && indice < corredores.size()) {
             return corredores.get(indice).nombre;
