@@ -16,9 +16,7 @@ public class Pista {
 
     private String ganador;
     private boolean iniciada;
-
     private boolean primary;
-
     private int secuencia;
 
     public Pista(int meta) {
@@ -40,8 +38,7 @@ public class Pista {
     }
 
     public synchronized void iniciar() {
-        if (iniciada)
-            return;
+        if (iniciada) return;
         iniciada = true;
         for (Corredor c : corredores) {
             HiloCorredor hilo = new HiloCorredor(this, c);
@@ -51,11 +48,8 @@ public class Pista {
     }
 
     public synchronized boolean avanzar(Corredor c) {
-        if (ganador != null)
-            return false;
-
+        if (ganador != null) return false;
         c.x = Math.min(meta - LADO, c.x + c.paso());
-
         if (c.x + LADO >= meta) {
             ganador = c.nombre;
         }
@@ -66,7 +60,7 @@ public class Pista {
         return c.pausa();
     }
 
-    public record Estado(String nombre, int x, Color color) {
+    public record Estado(String nombre, int x, Color color, boolean turbo) {
     }
 
     public record Vista(List<Estado> corredores, String ganador) {
@@ -75,32 +69,42 @@ public class Pista {
     public synchronized Vista vista() {
         return new Vista(
                 corredores.stream()
-                        .map(c -> new Estado(c.nombre, c.x, c.color))
+                        .map(c -> new Estado(c.nombre, c.x, c.color, c.tieneTurbo()))
                         .toList(),
                 ganador);
     }
 
-    public synchronized void clonar(String nombre) {
-        if (!iniciada || ganador != null) {
-            return;
-        }
-
+    // *** NUEVO: ESTE ES EL QUE LLAMA EL CLIC DEL MOUSE ***
+    public synchronized void acelerar(String nombre) {
         for (Corredor c : corredores) {
             if (c.nombre.equals(nombre)) {
-                // CLONADO LA INSTACIA DE UN CORREDOR (info que esta dentro del hilo)
+                c.alternarTurbo();
+                return;
+            }
+        }
+    }
+
+    // *** NUEVO: Para detectar qué bus clicaste por la posición Y ***
+    public synchronized String corredorEnY(int mouseY) {
+        // y inicial 35, cada bus ocupa ALTO = 55
+        int indice = (mouseY - 35) / 55;
+        if (indice >= 0 && indice < corredores.size()) {
+            return corredores.get(indice).nombre;
+        }
+        return null;
+    }
+
+    public synchronized void clonar(String nombre) {
+        if (!iniciada || ganador != null) return;
+        for (Corredor c : corredores) {
+            if (c.nombre.equals(nombre)) {
                 Corredor clone = c.copiar(nombre + " - " + (++secuencia));
-
                 corredores.add(clone);
-
-                /// Nuwvo hilo con la info del corredor clonado
-
                 HiloCorredor hilo = new HiloCorredor(this, clone);
                 procesos.add(hilo);
                 hilo.start();
-
                 return;
             }
-
         }
     }
 
@@ -108,16 +112,13 @@ public class Pista {
         ganador = null;
         iniciada = false;
         secuencia = 0;
-
         corredores.clear();
         for (HiloCorredor proceso : procesos) {
             proceso.interrupt();
         }
         procesos.clear();
-
         corredores.add(new Corredor("A", 0, primary ? Color.BLUE : Color.RED));
         corredores.add(new Corredor("B", 0, primary ? Color.YELLOW : Color.GREEN));
-
         primary = !primary;
         iniciar();
     }
