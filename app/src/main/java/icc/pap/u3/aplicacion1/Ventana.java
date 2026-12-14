@@ -104,7 +104,7 @@ public class Ventana extends JFrame {
             g.setColor(Color.DARK_GRAY);
             g.drawString(c.nombre(), 8, y + 19);
 
-            // YA NO SE PINTA EL CARRIL NI SALE TEXTO, aunque tenga aceleracion
+            
 
             g.setColor(Color.LIGHT_GRAY);
             g.drawLine(IZQ, y + 35, metaX, y + 35);
@@ -119,7 +119,7 @@ public class Ventana extends JFrame {
         int alto = Pista.LADO;
         int altoCuerpo = alto - 8;
 
-        // YA NO SE DIBUJAN LLAMAS
+        
 
         g.setColor(color);
         g.fillRoundRect(x, y, ancho, altoCuerpo, 12, 12);
