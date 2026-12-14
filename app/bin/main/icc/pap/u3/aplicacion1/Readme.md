@@ -58,5 +58,5 @@ y vuelve a crear a A y B desde cero, pero les cambia los colores
 para que se note que es otra carrera. Usa un booleano primary
 para ir alternando los colores.
 
-
+ 
 
